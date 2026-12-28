@@ -1,5 +1,31 @@
 let K = import "keys.ncl" in
 
+# Desktop switching defaults to Plasma, matching the Windows shortcut.
+# The adjust layer selects a different OS without reflashing.
+let os = {
+  windows = "windows",
+  linux = "linux",
+  macos = "macos",
+} in
+let all_os = [os.windows, os.linux, os.macos] in
+
+let DESK_LEFT =
+  let plasma = K.LeftCtrl & K.LeftGUI & K.Left in
+  plasma & K.semantic {
+    linux = plasma,
+    macos = K.LeftCtrl & K.Left,
+    windows = plasma,
+  }
+in
+let DESK_RIGHT =
+  let plasma = K.LeftCtrl & K.LeftGUI & K.Right in
+  plasma & K.semantic {
+    linux = plasma,
+    macos = K.LeftCtrl & K.Right,
+    windows = plasma,
+  }
+in
+
 let DVORAK_  = 0 in
 let GAMING_  = 1 in
 let RAISE_  = 2 in
@@ -8,7 +34,6 @@ let ADJUST_ = RAISE_ + 2 in
 
 {
   chords =
-    let K = import "keys.ncl" in
     let CH = import "chording.ncl" in
     [
         {
@@ -19,10 +44,7 @@ let ADJUST_ = RAISE_ + 2 in
             _ _ _ X X _   _ _ _ _ _ _
             _ _ _ _ _ _   _ _ _ _ _ _
           "% |> CH.indices,
-          key = {
-            gnome = K.LeftGUI & K.PageUp,
-            macos = K.LeftCtrl & K.Left,
-          }.macos,
+          key = DESK_LEFT,
         },
         {
           indices = m%"
@@ -32,10 +54,7 @@ let ADJUST_ = RAISE_ + 2 in
             _ _ _ _ _ _   _ X X _ _ _
             _ _ _ _ _ _   _ _ _ _ _ _
           "% |> CH.indices,
-          key = {
-            gnome = K.LeftGUI & K.PageDown,
-            macos = K.LeftCtrl & K.Right,
-          }.macos,
+          key = DESK_RIGHT,
         },
     ],
 
@@ -65,6 +84,11 @@ let ADJUST_ = RAISE_ + 2 in
       SK_C = K.sticky K.LeftCtrl,
       SK_G = K.sticky K.LeftGUI,
       SK_A = K.sticky K.LeftAlt,
+
+      # Semantic keys: OS
+      OS_W = K.layer_mod.set_semantic_variant_to all_os os.windows,
+      OS_L = K.layer_mod.set_semantic_variant_to all_os os.linux,
+      OS_M = K.layer_mod.set_semantic_variant_to all_os os.macos,
     },
 
   layers = [
@@ -105,7 +129,7 @@ let ADJUST_ = RAISE_ + 2 in
       DVOR GAME TTTT TTTT TTTT TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
       TTTT BOOT TTTT TTTT TTTT TTTT                TTTT PSCR SCRL PAUS TTTT TTTT
       CAPS SK_A SK_G SK_C SK_S TTTT                TTTT SK_S SK_C SK_G SK_A CWTG
-      TTTT TTTT TTTT TTTT TTTT TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
+      TTTT TTTT OS_W OS_M OS_L TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
       TTTT TTTT TTTT TTTT TTTT TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
     "%,
   ],
