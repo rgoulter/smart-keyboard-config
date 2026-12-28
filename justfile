@@ -165,6 +165,11 @@ clean:
 list:
     @make -s list-firmwares
 
+# Run the repo's checks (make test)
+[group('meta')]
+test:
+    make test
+
 # ── docs / viz ───────────────────────────────────────────────────────
 # Render keymap SVGs/PNGs (docs/keymaps/layouts/* → docs/images/keyboards/*)
 # Needs KEYMAP_VIZ_ROOT (tools/keymap-viz-rhombus in a smart-keymap checkout)

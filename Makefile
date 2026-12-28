@@ -13,15 +13,22 @@ BUILD_DIR := .build
 # or `just rebuild <name>`.
 #
 # Depending on the submodule directory itself is a bad idea: directory mtimes
-# move for unrelated reasons (cd, git status, editor junk). A rev stamp is the
-# stable "did the dependency pin move?" signal for a config repo.
-SMART_KEYMAP_GIT_HEAD := $(wildcard $(CURDIR)/.git/modules/submodules/smart-keymap/HEAD)
+# move for unrelated reasons (cd, git status, editor junk). Depending on git
+# metadata files is no better: with the submodule on a branch, HEAD is a
+# symref whose mtime never moves when the branch advances, so pin moves would
+# go unnoticed. Instead the recipe runs on every invocation (via the .PHONY
+# prerequisite) and the cmp below only touches the stamp when the recorded
+# commit actually changed — so dependents rebuild solely on real pin moves,
+# at the cost of one `git rev-parse` per make run.
 SMART_KEYMAP_REV := $(BUILD_DIR)/smart-keymap.rev
 
-$(SMART_KEYMAP_REV): $(SMART_KEYMAP)/.git $(SMART_KEYMAP_GIT_HEAD)
+$(SMART_KEYMAP_REV): force-smart-keymap-rev
 	@mkdir -p $(dir $@)
 	@git -C $(SMART_KEYMAP) rev-parse HEAD > $@.tmp
 	@if ! cmp -s $@ $@.tmp 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
+
+.PHONY: force-smart-keymap-rev
+force-smart-keymap-rev:
 
 # ── CH32X (WCH USB composite) ────────────────────────────────────────
 # $(call ch32x_firmware,artifact-stem,keymap.ncl,board.ncl)
@@ -141,6 +148,15 @@ clean:
 .PHONY: clean-cargo
 clean-cargo: clean
 	$(MAKE) -C $(SMART_KEYMAP) clean
+
+# ── tests ────────────────────────────────────────────────────────────
+
+.PHONY: test
+test: test-smart-keymap-rev
+
+.PHONY: test-smart-keymap-rev
+test-smart-keymap-rev:
+	./scripts/test-smart-keymap-rev.sh
 
 # List catalog names (used by just choosers). One name per line, no prefix/suffix.
 .PHONY: list-firmwares
