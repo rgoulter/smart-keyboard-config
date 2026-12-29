@@ -4,7 +4,7 @@ let ch32 = inputs.rgoulter-ch32.packages.${pkgs.stdenv.system}; in
 {
   devcontainer = {
     enable = true;
-    settings.updateContentCommand = "sudo setfacl -k /tmp && git submodule update --init";
+    settings.updateContentCommand = "sudo setfacl -k /tmp && git submodule update --init && git -C submodules/ch32x-keyboard-firmware submodule update --init submodules/smart-keymap";
   };
 
   pre-commit.hooks = {

@@ -2,3 +2,7 @@
 	path = submodules/smart-keymap
 	url = https://github.com/rgoulter/smart-keymap
 	branch = master
+[submodule "submodules/ch32x-keyboard-firmware"]
+	path = submodules/ch32x-keyboard-firmware
+	url = https://github.com/rgoulter/ch32x-keyboard-firmware.git
+	branch = master

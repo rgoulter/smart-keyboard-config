@@ -7,7 +7,16 @@ Repository with user-defined keyboards and keymaps
 
 [DevEnv](https://devenv.sh/) is used to provide the toolchain dependencies.
 
-Use `devenv shell` to enter a shell which has all the tooling installed.
+Initialize the dependencies and enter the development environment:
+
+```sh
+git submodule update --init
+git -C submodules/ch32x-keyboard-firmware submodule update --init submodules/smart-keymap
+devenv shell
+```
+
+The Rust CH32X firmware uses this repository's explicit keymap paths,
+ so it does not need its own smart-keyboard-config submodule initialized.
 
 A [DevContainer](https://containers.dev/) is defined for the project, which can be used to easily get started using [e.g. VSCode, GitHub Codespaces, etc.](https://containers.dev/supporting).
 
@@ -28,12 +37,12 @@ make all              # build every artifact
 
 Firmware artifacts depend on:
 
-- the local keymap / board `.ncl` (and `src/bin/*.rs` for RP2040), and
-- the **smart-keymap submodule commit** (via `.build/smart-keymap.rev`)
+- the local keymap `.ncl` and board `.ncl` where applicable (and `src/bin/*.rs` for RP2040);
+- the Smart Keymap commit used by that firmware;
+- for the Rust CH32X firmware, the published firmware submodule commit.
 
-So a `git submodule update` correctly invalidates builds. Uncommitted edits
-inside the submodule are not tracked — force with `just rebuild <name>` or
-`make -B <artifact>` after developing smart-keymap in-tree.
+Updating a submodule invalidates the affected artifacts.
+Use `just rebuild <name>` or `make -B <artifact>` to rebuild after uncommitted submodule edits.
 
 ### Pico42
 
@@ -50,10 +59,11 @@ make pico42.uf2
 
 ### CH32X-48
 
-Firmware for the
-[CH32X-48](https://github.com/rgoulter/keyboard-labs/releases/tag/ch32x-48-rev2025.4)
-is described by [keyboards/ch32x-48.ncl](keyboards/ch32x-48.ncl) and
-[keymaps/ortho-4x12/keymap.ncl](keymaps/ortho-4x12/keymap.ncl).
+Build the [CH32X-48](https://github.com/rgoulter/keyboard-labs/releases/tag/ch32x-48-rev2025.4)
+ using [ch32x-keyboard-firmware](https://github.com/rgoulter/ch32x-keyboard-firmware)
+ and the keymaps in this repository.
+The two board revisions and basic keymap use the Rust USB HID firmware;
+ the other CH32X boards use the C firmware in Smart Keymap.
 
 ```
 just build ch32x_48-rgoulter

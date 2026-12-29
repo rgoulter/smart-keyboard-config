@@ -1,6 +1,7 @@
 SMART_KEYMAP ?= $(abspath $(CURDIR)/submodules/smart-keymap)
 
 FIRMWARE_CH32X ?= $(SMART_KEYMAP)/firmware/ch32x035-usb-device-compositekm-c
+FIRMWARE_CH32X_RUST ?= $(abspath $(CURDIR)/submodules/ch32x-keyboard-firmware)
 FIRMWARE_CH58X ?= $(SMART_KEYMAP)/firmware/ch58x-ble-hid-keyboard-c
 
 BUILD_DIR := .build
@@ -30,7 +31,37 @@ $(SMART_KEYMAP_REV): force-smart-keymap-rev
 .PHONY: force-smart-keymap-rev
 force-smart-keymap-rev:
 
-# ── CH32X (WCH USB composite) ────────────────────────────────────────
+# Track both commits used by the Rust firmware build. Its own Smart Keymap
+# pin is independent of the pin used by the C and RP2040 firmware.
+CH32X_RUST_REV := $(BUILD_DIR)/ch32x-keyboard-firmware.rev
+
+$(CH32X_RUST_REV): force-ch32x-rust-rev
+	@mkdir -p $(dir $@)
+	@test -e "$(FIRMWARE_CH32X_RUST)/.git" && test -e "$(FIRMWARE_CH32X_RUST)/submodules/smart-keymap/.git" || { echo 'Initialize ch32x-keyboard-firmware and its smart-keymap submodule (see README.MD)' >&2; exit 1; }
+	@{ git -C "$(FIRMWARE_CH32X_RUST)" rev-parse HEAD && git -C "$(FIRMWARE_CH32X_RUST)/submodules/smart-keymap" rev-parse HEAD; } > $@.tmp
+	@if ! cmp -s $@ $@.tmp 2>/dev/null; then mv $@.tmp $@; else rm -f $@.tmp; fi
+
+.PHONY: force-ch32x-rust-rev
+force-ch32x-rust-rev:
+
+# ── CH32X (WCH USB composite, Rust) ──────────────────────────────────
+# $(call ch32x_rust_firmware,artifact-stem,keymap.ncl,board-id)
+# The firmware owns its board definitions and builds from an explicit keymap.
+# Convert the ELF to Intel HEX to keep the existing catalog artifact format.
+define ch32x_rust_firmware
+firmware-$(1).hex: KEYMAP := $(2)
+firmware-$(1).hex: BOARD := $(3)
+firmware-$(1).hex: BOARD_ID := $(subst /,-,$(3))
+firmware-$(1).hex: KEYMAP_ID := $(notdir $(patsubst %/,%,$(dir $(2))))
+firmware-$(1).hex: $(2) $(CH32X_RUST_REV)
+	(cd "$$(FIRMWARE_CH32X_RUST)" && devenv shell -- just build "$$(BOARD)" "$$(abspath $$(KEYMAP))")
+	rust-objcopy -O ihex "$$(FIRMWARE_CH32X_RUST)/target/flash/$$(BOARD_ID)-$$(KEYMAP_ID)-hid.elf" "$$@.tmp"
+	mv "$$@.tmp" "$$@"
+
+HEX_ARTIFACTS += firmware-$(1).hex
+endef
+
+# ── CH32X (WCH USB composite, C) ─────────────────────────────────────
 # $(call ch32x_firmware,artifact-stem,keymap.ncl,board.ncl)
 #
 # smart-keymap's firmware justfile derives a per-board/keymap build dir and hex name
@@ -88,9 +119,9 @@ $(eval $(call ch32x_firmware,ch32x_36_lhs-rgoulter,keymaps/split_3x5+3/keymap.nc
 $(eval $(call ch32x_firmware,ch32x_36_lhs-miryoku,keymaps/split_3x5+3-miryoku/keymap.ncl,keyboards/ch32x-36-lhs.ncl))
 $(eval $(call ch32x_firmware,ch32x_36_rhs-rgoulter,keymaps/split_3x5+3/keymap.ncl,keyboards/ch32x-36-rhs.ncl))
 $(eval $(call ch32x_firmware,ch32x_36_rhs-miryoku,keymaps/split_3x5+3-miryoku/keymap.ncl,keyboards/ch32x-36-rhs.ncl))
-$(eval $(call ch32x_firmware,ch32x_48-rgoulter,keymaps/ortho-4x12/keymap.ncl,keyboards/ch32x-48.ncl))
-$(eval $(call ch32x_firmware,ch32x_48-rev2025_2-rgoulter,keymaps/ortho-4x12/keymap.ncl,keyboards/ch32x-48/rev2025_2.ncl))
-$(eval $(call ch32x_firmware,ch32x_48-basic,keymaps/ortho-4x12-basic/keymap.ncl,keyboards/ch32x-48.ncl))
+$(eval $(call ch32x_rust_firmware,ch32x_48-rgoulter,keymaps/ortho-4x12/keymap.ncl,ch32x-48))
+$(eval $(call ch32x_rust_firmware,ch32x_48-rev2025_2-rgoulter,keymaps/ortho-4x12/keymap.ncl,ch32x-48/rev2025.2))
+$(eval $(call ch32x_rust_firmware,ch32x_48-basic,keymaps/ortho-4x12-basic/keymap.ncl,ch32x-48))
 $(eval $(call ch32x_firmware,ch32x_75-rgoulter,keymaps/ortho-5x15/keymap.ncl,keyboards/ch32x-75.ncl))
 $(eval $(call ch32x_firmware,ch32x_60_improved-extend,keymaps/ansi-66-extend/keymap.ncl,keyboards/ch32x-60-improved.ncl))
 $(eval $(call ch32x_firmware,ch32x_60_improved-rgoulter,keymaps/ansi-66-rgoulter/keymap.ncl,keyboards/ch32x-60-improved.ncl))
@@ -135,6 +166,7 @@ all: $(ALL_ARTIFACTS)
 .PHONY: clean
 clean:
 	rm -rf $(FIRMWARE_CH32X)/build $(FIRMWARE_CH32X)/build-*
+	rm -rf $(FIRMWARE_CH32X_RUST)/target
 	rm -rf $(FIRMWARE_CH58X)/build $(FIRMWARE_CH58X)/build-*
 	rm -f $(FIRMWARE_CH32X)/libsmartkeymap/libsmart_keymap.a
 	rm -f $(FIRMWARE_CH32X)/libsmartkeymap/smart_keymap.h
@@ -152,11 +184,15 @@ clean-cargo: clean
 # ── tests ────────────────────────────────────────────────────────────
 
 .PHONY: test
-test: test-smart-keymap-rev
+test: test-smart-keymap-rev test-ch32x-rust
 
 .PHONY: test-smart-keymap-rev
 test-smart-keymap-rev:
 	./scripts/test-smart-keymap-rev.sh
+
+.PHONY: test-ch32x-rust
+test-ch32x-rust:
+	./scripts/test-ch32x-rust.sh
 
 # List catalog names (used by just choosers). One name per line, no prefix/suffix.
 .PHONY: list-firmwares
