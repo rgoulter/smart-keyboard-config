@@ -57,13 +57,13 @@ just flash pico42     # cargo run / probe
 make pico42.uf2
 ```
 
-### CH32X-48
+### CH32X
 
-Build the [CH32X-48](https://github.com/rgoulter/keyboard-labs/releases/tag/ch32x-48-rev2025.4)
+Build the CH32X-48, CH32X-60 Improved and CH32X-75 boards
  using [ch32x-keyboard-firmware](https://github.com/rgoulter/ch32x-keyboard-firmware)
  and the keymaps in this repository.
-The two board revisions and basic keymap use the Rust USB HID firmware;
- the other CH32X boards use the C firmware in Smart Keymap.
+These wired boards use the Rust USB HID firmware;
+ the CH32X-36 split boards still use the C firmware in Smart Keymap.
 
 ```
 just build ch32x_48-rgoulter
@@ -131,4 +131,3 @@ Click the dense thumbnail to open the full stacked view.
 ### pico42 (42) — `pico42`
 
 [![pico42 dense](docs/images/keyboards/pico42/pico42-dense.png)](docs/images/keyboards/pico42/pico42-stacked.png)
-

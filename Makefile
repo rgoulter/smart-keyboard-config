@@ -122,9 +122,9 @@ $(eval $(call ch32x_firmware,ch32x_36_rhs-miryoku,keymaps/split_3x5+3-miryoku/ke
 $(eval $(call ch32x_rust_firmware,ch32x_48-rgoulter,keymaps/ortho-4x12/keymap.ncl,ch32x-48))
 $(eval $(call ch32x_rust_firmware,ch32x_48-rev2025_2-rgoulter,keymaps/ortho-4x12/keymap.ncl,ch32x-48/rev2025.2))
 $(eval $(call ch32x_rust_firmware,ch32x_48-basic,keymaps/ortho-4x12-basic/keymap.ncl,ch32x-48))
-$(eval $(call ch32x_firmware,ch32x_75-rgoulter,keymaps/ortho-5x15/keymap.ncl,keyboards/ch32x-75.ncl))
-$(eval $(call ch32x_firmware,ch32x_60_improved-extend,keymaps/ansi-66-extend/keymap.ncl,keyboards/ch32x-60-improved.ncl))
-$(eval $(call ch32x_firmware,ch32x_60_improved-rgoulter,keymaps/ansi-66-rgoulter/keymap.ncl,keyboards/ch32x-60-improved.ncl))
+$(eval $(call ch32x_rust_firmware,ch32x_75-rgoulter,keymaps/ortho-5x15/keymap.ncl,ch32x-75))
+$(eval $(call ch32x_rust_firmware,ch32x_60_improved-extend,keymaps/ansi-66-extend/keymap.ncl,ch32x-60-improved))
+$(eval $(call ch32x_rust_firmware,ch32x_60_improved-rgoulter,keymaps/ansi-66-rgoulter/keymap.ncl,ch32x-60-improved))
 $(eval $(call ch58x_firmware,wabble-60-rgoulter,keymaps/ortho-5x12/keymap.ncl,keyboards/wabble-60.ncl))
 
 # Additional Nickel imports of catalog keymaps.

@@ -12,8 +12,8 @@ trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 firmware="$tmp/submodules/ch32x-keyboard-firmware"
 keymap_engine="$firmware/submodules/smart-keymap"
-mkdir -p "$keymap_engine" bin keymaps/{ortho-4x12,ortho-4x12-basic,split_3x5+3}
-touch keymaps/{ortho-4x12,ortho-4x12-basic,split_3x5+3}/keymap.ncl
+mkdir -p "$keymap_engine" bin keymaps/{ortho-4x12,ortho-4x12-basic,split_3x5+3,ansi-66-rgoulter,ansi-66-extend,ortho-5x15,ortho-5x12}
+touch keymaps/{ortho-4x12,ortho-4x12-basic,split_3x5+3,ansi-66-rgoulter,ansi-66-extend,ortho-5x15,ortho-5x12}/keymap.ncl
 git init -q "$firmware"
 git init -q "$keymap_engine"
 commit() {
@@ -50,42 +50,56 @@ build_artifact() {
     make -s -f "$root/Makefile" "$@"
 }
 
-# act: build the three catalog variants with their real Makefile mappings.
+# act: build the six catalog variants with their real Makefile mappings.
 expected="ch32x-48 $tmp/keymaps/ortho-4x12/keymap.ncl
 ch32x-48/rev2025.2 $tmp/keymaps/ortho-4x12/keymap.ncl
-ch32x-48 $tmp/keymaps/ortho-4x12-basic/keymap.ncl"
+ch32x-48 $tmp/keymaps/ortho-4x12-basic/keymap.ncl
+ch32x-60-improved $tmp/keymaps/ansi-66-rgoulter/keymap.ncl
+ch32x-60-improved $tmp/keymaps/ansi-66-extend/keymap.ncl
+ch32x-75 $tmp/keymaps/ortho-5x15/keymap.ncl"
 printf '%s\n' "$expected" > expected.log
 
 rev1=firmware-ch32x_48-rgoulter.hex
 rev2=firmware-ch32x_48-rev2025_2-rgoulter.hex
 basic=firmware-ch32x_48-basic.hex
-build_artifact "$rev1" "$rev2" "$basic"
+ansi=firmware-ch32x_60_improved-rgoulter.hex
+extend=firmware-ch32x_60_improved-extend.hex
+ortho=firmware-ch32x_75-rgoulter.hex
+artifacts=("$rev1" "$rev2" "$basic" "$ansi" "$extend" "$ortho")
+build_artifact "${artifacts[@]}"
 
 # assert: correct boards, absolute keymap paths, and HEX conversion request.
-cat "$rev1" "$rev2" "$basic" > actual.log
+cat "${artifacts[@]}" > actual.log
 cmp expected.log actual.log
 cmp expected.log "$BUILD_LOG"
-test "$(wc -l < "$CONVERSION_LOG")" -eq 3
+test "$(wc -l < "$CONVERSION_LOG")" -eq 6
 
 # Unchanged pins do not rebuild. Advancing either pin invalidates the artifact.
 sleep 1
-build_artifact "$rev1" "$rev2" "$basic"
-test "$(wc -l < "$BUILD_LOG")" -eq 3
+build_artifact "${artifacts[@]}"
+test "$(wc -l < "$BUILD_LOG")" -eq 6
 commit "$firmware" next
 build_artifact "$rev1"
-test "$(wc -l < "$BUILD_LOG")" -eq 4
+test "$(wc -l < "$BUILD_LOG")" -eq 7
 
 sleep 1
 commit "$keymap_engine" next
 build_artifact "$rev1"
-test "$(wc -l < "$BUILD_LOG")" -eq 5
+test "$(wc -l < "$BUILD_LOG")" -eq 8
 
 # An imported keymap is also a prerequisite, and force-rebuild still works.
 sleep 1
 touch keymaps/split_3x5+3/keymap.ncl
 build_artifact "$rev1"
-test "$(wc -l < "$BUILD_LOG")" -eq 6
+test "$(wc -l < "$BUILD_LOG")" -eq 9
 build_artifact -B "$rev1"
-test "$(wc -l < "$BUILD_LOG")" -eq 7
+test "$(wc -l < "$BUILD_LOG")" -eq 10
+
+build_artifact "$ortho"
+test "$(wc -l < "$BUILD_LOG")" -eq 11
+sleep 1
+touch keymaps/ortho-5x12/keymap.ncl
+build_artifact "$ortho"
+test "$(wc -l < "$BUILD_LOG")" -eq 12
 
 echo "PASS: Rust CH32X catalog builds and tracks keymap and firmware changes"
