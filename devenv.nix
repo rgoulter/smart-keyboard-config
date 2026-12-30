@@ -7,7 +7,7 @@ let ch32 = inputs.rgoulter-ch32.packages.${pkgs.stdenv.system}; in
     settings.updateContentCommand = "sudo setfacl -k /tmp && git submodule update --init && git -C submodules/ch32x-keyboard-firmware submodule update --init submodules/smart-keymap";
   };
 
-  pre-commit.hooks = {
+  git-hooks.hooks = {
     rustfmt.enable = true;
   };
 
@@ -40,5 +40,6 @@ let ch32 = inputs.rgoulter-ch32.packages.${pkgs.stdenv.system}; in
     pkgs.yaml-language-server
 
     ch32.wchisp
+    ch32.wlink
   ];
 }
