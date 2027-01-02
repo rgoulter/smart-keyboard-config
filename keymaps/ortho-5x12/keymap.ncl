@@ -129,8 +129,8 @@ let ADJUST_ = RAISE_ + 2 in
       DVOR GAME TTTT TTTT TTTT TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
       TTTT BOOT TTTT TTTT TTTT TTTT                TTTT PSCR SCRL PAUS TTTT TTTT
       CAPS SK_A SK_G SK_C SK_S TTTT                TTTT SK_S SK_C SK_G SK_A CWTG
-      TTTT TTTT OS_W OS_M OS_L TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
-      TTTT TTTT TTTT TTTT XXXX TTTT                TTTT XXXX TTTT TTTT TTTT TTTT
+      TTTT TTTT OS_W OS_M OS_L TTTT                TTTT TTTT MouseBtn1 MouseBtn2 MouseScrollDown MouseScrollUp
+      TTTT TTTT TTTT TTTT XXXX TTTT                TTTT XXXX MouseLeft MouseDown MouseUp MouseRight
     "%,
   ],
 }
