@@ -114,7 +114,7 @@ let ADJUST_ = RAISE_ + 2 in
       `    1    2    3    4    5                   6    7    8    9    0    \
       DEL  F1   F2   F3   F4   F5                  F6   -    =    [    ]    /
       TTTT F7   F8   F9   F10  F11                 F12  TTTT TTTT TTTT TTTT TTTT
-      TTTT TTTT TTTT TTTT ADJ  TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
+      TTTT TTTT TTTT TTTT ADJ  TTTT                TTTT XXXX TTTT TTTT TTTT TTTT
     "%,
     # Lower
     m%"
@@ -122,7 +122,7 @@ let ADJUST_ = RAISE_ + 2 in
       ~    !    @    #    $    %                   ^    &    *    (    )    |
       INS  F1   F2   F3   F4   F5                  F6   _    +    {    }    ?
       TTTT F7   F8   F9   F10  F11                 F12  TTTT HOME PGDN PGUP END
-      TTTT TTTT TTTT TTTT TTTT TTTT                TTTT ADJ  LEFT DOWN UP   RGHT
+      TTTT TTTT TTTT TTTT XXXX TTTT                TTTT ADJ  LEFT DOWN UP   RGHT
     "%,
     # Adjust
     m%"
@@ -130,7 +130,7 @@ let ADJUST_ = RAISE_ + 2 in
       TTTT BOOT TTTT TTTT TTTT TTTT                TTTT PSCR SCRL PAUS TTTT TTTT
       CAPS SK_A SK_G SK_C SK_S TTTT                TTTT SK_S SK_C SK_G SK_A CWTG
       TTTT TTTT OS_W OS_M OS_L TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
-      TTTT TTTT TTTT TTTT TTTT TTTT                TTTT TTTT TTTT TTTT TTTT TTTT
+      TTTT TTTT TTTT TTTT XXXX TTTT                TTTT XXXX TTTT TTTT TTTT TTTT
     "%,
   ],
 }
