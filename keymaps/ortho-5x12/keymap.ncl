@@ -114,7 +114,7 @@ let ADJUST_ = RAISE_ + 2 in
       `    1    2    3    4    5                   6    7    8    9    0    \
       DEL  F1   F2   F3   F4   F5                  F6   -    =    [    ]    /
       TTTT F7   F8   F9   F10  F11                 F12  TTTT TTTT TTTT TTTT TTTT
-      TTTT TTTT TTTT TTTT ADJ  TTTT                TTTT XXXX TTTT TTTT TTTT TTTT
+      TTTT TTTT TTTT TTTT ADJ  TTTT                TTTT XXXX TTTT VOLD VOLU MPLY
     "%,
     # Lower
     m%"
